@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite this work using the author and title below."
+title: "The least integer with a prescribed totient"
+type: software
+authors:
+  - given-names: Robert
+    family-names: Leshner
+date-released: 2026-11-28
+repository-code: "https://github.com/rleshner/erdos-51"
+preferred-citation:
+  type: report
+  authors:
+    - given-names: Robert
+      family-names: Leshner
+  title: "The least integer with a prescribed totient"
+  year: 2026
+  url: "https://github.com/rleshner/erdos-51/blob/main/Erdos51Progress.pdf"

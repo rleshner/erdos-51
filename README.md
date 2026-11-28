@@ -1,5 +1,7 @@
 # The least integer with a prescribed totient
 
+**Robert Leshner**
+
 A partial result on Erdős problem 51, dated 28 November 2026. For a totient $a$, write $L(a)$ for the least positive integer with Euler totient $a$. Erdős asked whether $L(a)/a$ tends to infinity on some infinite set of totients. [Problem statement](https://www.erdosproblems.com/51)
 
 [Read the paper (PDF)](Erdos51Progress.pdf) · [LaTeX source](Erdos51Progress.tex) · [Standalone Lean file](Erdos51Progress.lean)
@@ -45,4 +47,4 @@ To build the PDF, run the following from the repository root with Tectonic.
 tectonic Erdos51Progress.tex
 ~~~
 
-OpenAI Codex agents developed and reviewed the project mathematics, assembled the manuscript and formal companion, and ran the checks. The analytic arguments are contributed for mathematical review. The fixed-seed propagation theorem is due to Erdős, and the October report supplies the seed and an earlier fixed-smoothness obstruction. [Erdős, proof of Theorem 4](https://www.renyi.hu/~p_erdos/1958-18.pdf) · [October report and verification archive](https://github.com/pw/erdosproblemaday-verification/tree/main/51/barrier-and-anatomy)
+Robert Leshner directed this project. OpenAI Codex agents developed and reviewed the project mathematics, assembled the manuscript and formal companion, and ran the checks. The analytic arguments are contributed for mathematical review. The fixed-seed propagation theorem is due to Erdős, and the October report supplies the seed and an earlier fixed-smoothness obstruction. [Erdős, proof of Theorem 4](https://www.renyi.hu/~p_erdos/1958-18.pdf) · [October report and verification archive](https://github.com/pw/erdosproblemaday-verification/tree/main/51/barrier-and-anatomy)

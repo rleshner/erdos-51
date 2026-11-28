@@ -9,6 +9,9 @@ import Mathlib.Tactic
 /-!
 # Least preimages of Euler's totient · companion to Erdős problem 51
 
+Author: Robert Leshner
+
+Lean development and verification assisted by OpenAI Codex.
 This file checks selected results in the accompanying paper using only Mathlib.
 It can be run with `lake env lean Erdos51Progress.lean` from the project
 root with Lean 4.33.1 and Mathlib commit

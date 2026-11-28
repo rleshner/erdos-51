@@ -4,7 +4,7 @@
 \geometry{left=1.04in,right=1.04in,top=.89in,bottom=.86in,headheight=15pt,headsep=18pt}
 \definecolor{ink}{HTML}{18334A}\definecolor{accent}{HTML}{236C71}\definecolor{ochre}{HTML}{966327}
 \hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
-pdftitle={The least integer with a prescribed totient},pdfauthor={Erdos 51 project}}
+pdftitle={The least integer with a prescribed totient},pdfauthor={Robert Leshner}}
 \pdfstringdefDisableCommands{\def\quad{ }}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\sffamily\color{ink}Erd\H{o}s problem 51}\fancyhead[R]{\small\sffamily\color{ink}Least totient preimages}
@@ -34,7 +34,8 @@ pdftitle={The least integer with a prescribed totient},pdfauthor={Erdos 51 proje
 \vspace{.07in}
 {\Large\color{ink}Exact fibers and two approaches to Erd\H{o}s problem 51}\par
 \vspace{.12in}
-\textsf{28 November 2026}\hfill\href{\repo}{\textsf{rleshner/erdos-51}}\par
+{\large\bfseries\color{ink}Robert Leshner}\par
+\smallskip\textsf{28 November 2026}\hfill\href{\repo}{\textsf{rleshner/erdos-51}}\par
 \vspace{.03in}\noindent{\color{accent}\rule{\textwidth}{1pt}}
 
 For an attained positive integer \(a\), let \(\FF(a)=\{n\ge1:\vp(n)=a\}\), \(L(a)=\min\FF(a)\), and \(R(a)=L(a)/a\). Erd\H{o}s asked whether some infinite set of totients has \(R(a)\to\infty\). Equivalently, does \(\sup_a R(a)=\infty\)? A single large value of \(n/\vp(n)\) says little about this question. One smaller integer in the same fiber can erase the gain. \href{https://www.erdosproblems.com/51}{Problem statement.}
@@ -269,5 +270,5 @@ The problem statement follows Thomas Bloom's collection. The October report supp
 
 The fixed-seed propagation input is classical. The shifted-divisor estimate is Theorem~3 of \emph{On the counting function of irregular primes}. The supplement gives the sieve inputs and the dependence on their parameters at the point of use. \erdos. \luca. \sieve.
 
-{\small\emph{Preparation.} OpenAI Codex agents developed, assembled, and reviewed the mathematics and code, ran the Lean and arithmetic checks, and drafted this note. The analytic arguments are offered for mathematical review.}
+{\small\emph{Preparation.} Robert Leshner directed this project. OpenAI Codex agents developed, assembled, and reviewed the mathematics and code, ran the Lean and arithmetic checks, and drafted this note. The analytic arguments are offered for mathematical review.}
 \end{document}
