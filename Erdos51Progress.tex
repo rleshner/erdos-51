@@ -1,0 +1,273 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,geometry,fancyhdr,enumitem,xcolor,hyperref}
+\geometry{left=1.04in,right=1.04in,top=.89in,bottom=.86in,headheight=15pt,headsep=18pt}
+\definecolor{ink}{HTML}{18334A}\definecolor{accent}{HTML}{236C71}\definecolor{ochre}{HTML}{966327}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={The least integer with a prescribed totient},pdfauthor={Erdos 51 project}}
+\pdfstringdefDisableCommands{\def\quad{ }}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Erd\H{o}s problem 51}\fancyhead[R]{\small\sffamily\color{ink}Least totient preimages}
+\fancyfoot[L]{\small\sffamily\color{ink}Research note\enspace$\cdot$\enspace28 November 2026}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\linespread{1.025}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.46em}
+\setlist{nosep,leftmargin=1.6em}
+\newcommand{\sect}[2]{\section*{\color{ink}#1}\addcontentsline{toc}{section}{#1}\label{#2}}
+\newcommand{\subt}[1]{\par\smallskip{\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\result}[1]{\textbf{\color{accent}#1.}\enspace}
+\newcommand{\vp}{\varphi}\newcommand{\Qcal}{\mathcal Q}
+\newcommand{\FF}{\mathcal F}\newcommand{\ord}{\operatorname{odd}}
+\newcommand{\e}{\mathrm e}\newcommand{\tk}[1]{{\small\ttfamily\detokenize{#1}}}
+\newcommand{\repo}{https://github.com/rleshner/erdos-51}
+\newcommand{\repofile}[2]{\href{\repo/blob/main/#1}{#2}}
+\newcommand{\october}{\href{https://erdosproblemaday.com/day/51-a-no-answer-needs-smooth-shifted-primes}{October report}}
+\newcommand{\erdos}{\href{https://www.renyi.hu/~p_erdos/1958-18.pdf}{Erd\H{o}s, proof of Theorem 4}}
+\newcommand{\luca}{\href{https://math.dartmouth.edu/~carlp/irreg.pdf}{Luca, Pizarro-Madariaga and Pomerance, Theorem 3}}
+\newcommand{\sieve}{\href{https://ford126.web.illinois.edu/sieve2023.pdf}{Ford, \emph{Sieve Methods}}}
+\begin{document}
+\thispagestyle{fancy}
+{\large\sffamily\color{ochre}Number theory\enspace/\enspace Partial results}\par
+\vspace{.28in}
+{\fontsize{32}{36}\selectfont\bfseries\color{ink} The least integer with\\[2pt] a prescribed totient}\par
+\vspace{.07in}
+{\Large\color{ink}Exact fibers and two approaches to Erd\H{o}s problem 51}\par
+\vspace{.12in}
+\textsf{28 November 2026}\hfill\href{\repo}{\textsf{rleshner/erdos-51}}\par
+\vspace{.03in}\noindent{\color{accent}\rule{\textwidth}{1pt}}
+
+For an attained positive integer \(a\), let \(\FF(a)=\{n\ge1:\vp(n)=a\}\), \(L(a)=\min\FF(a)\), and \(R(a)=L(a)/a\). Erd\H{o}s asked whether some infinite set of totients has \(R(a)\to\infty\). Equivalently, does \(\sup_a R(a)=\infty\)? A single large value of \(n/\vp(n)\) says little about this question. One smaller integer in the same fiber can erase the gain. \href{https://www.erdosproblems.com/51}{Problem statement.}
+
+\result{Exact lower bound} Two successive primes extend the nine-element fiber of the seed in the October report. At the endpoint,
+\[
+  \sup_a R(a)\ \ge\
+  \frac{316529106053289771704124156440865}{154783809649342591634564440506368}
+  =2.044975548607929975\ldots .
+\]
+The two new primes form the unique maximizing pair among all two-prime squarefree extensions of this seed. Lean proves the entire endpoint fiber, and a separate computation proves the family maximum. The October seed has ratio \(2.044975384091215825\ldots\). \october.
+
+\result{Toward unboundedness} We give a finite valuation test that forces a complete two-element fiber and an additive lower bound along a chain of least preimages. Unbounded reciprocal mass along one compatible chain would suffice. The two numerical extensions certify finite gains.
+
+\result{Toward a universal bound} A descent reduces boundedness to the total weight of primes in a least witness whose predecessors use an absent odd prime. We prove summability when this weight first crosses a threshold. Descendants can inherit excess weight. An explicit average over shifted-prime divisors detects exactly the outstanding obstruction.
+
+\smallskip
+{\small\emph{Status.} This is a partial result. The finite identities and selected algebraic reductions have Lean proofs. The analytic reductions have written proofs. Neither a uniform constant nor an unbounded chain is obtained. The last page identifies the formal statements and how to replay them.}
+\newpage
+\sect{1.\quad Two exact extensions of a nine-element fiber}{sec:fiber}
+Let \(B=\{255,256,272,320,340,384,408,480,510\}\). Direct inversion gives \(\FF(128)=B\). Put \(M_0=47\cdot347\cdot1187\cdot1367\cdot5387\) and \(a_0=2^{12}\cdot23\cdot173\cdot593\cdot683\cdot2693\). The October report exhibits \(255 M_0\) as the least preimage of \(a_0\). Set
+\[
+ p_1=12\,658\,967=2\cdot6\,329\,483+1,\qquad
+ p_2=687\,830\,867=2\cdot343\,915\,433+1 .
+\]
+For \(i=1,2\), put \(M_i=p_iM_{i-1}\) and \(a_i=(p_i-1)a_{i-1}\).
+
+\result{Theorem 1} For each \(i=0,1,2\), the complete fiber is \(\FF(a_i)=M_i B\) and its minimum is \(255M_i\). Each extension multiplies the ratio by \(p_i/(p_i-1)\).
+
+{\centering\small
+\begin{tabular}{@{}r@{\qquad}r@{\quad}r@{}}\toprule
+\(i\)&\(a_i\)&\(L(a_i)\)\\\midrule
+0&17776474638307328&36352453051260285\\
+1&225031788046194762702848&460184503544953256225595\\
+2&154783809649342591634564440506368&316529106053289771704124156440865\\\bottomrule
+\end{tabular}\par}
+
+\subt{Why checking a small set of shifted primes suffices}
+Write a target as \(rD\), where \(r\) is an odd prime, \(r\nmid D\), all prime factors of \(D\) are below \(r\), and \(r-1\nmid rD\). A preimage \(w\) cannot contain \(r\), since then \(r-1\mid\vp(w)\). In the factorization
+\[
+ \vp(w)=\prod_{q^e\parallel w}q^{e-1}(q-1)
+\]
+the single copy of \(r\) must come from one predecessor \(q-1\). This \(q>r\) also satisfies \(q\nmid rD\), so it occurs once. Write \(q=1+cr\). Then \(c\mid D\) and \(\vp(w/q)=D/c\). Conversely, any preimage \(u\) of \(D/c\) omits \(q\), because \(r\nmid D/c\); thus \(qu\) realizes \(rD\). This proves the disjoint decomposition
+\[
+ \FF(rD)=\bigsqcup_{\substack{c\mid D\\1+cr\ {\rm prime}}}(1+cr)\FF(D/c).
+\]
+
+At each extension take \(D=2a_{i-1}\) and \(r=(p_i-1)/2\). There are respectively 416 and 896 even divisor choices for \(c\). Four and eight give a prime, respectively. At each stage only \(c=2\) leaves an attained complement. Repeating the argument down the seed reaches \(128\). At the endpoint the common multiplier is \(M_2=1241290611973685379231859437023\). Both the exclusions and the converse lifts matter. Forward evaluation of \(\vp(255 M_2)\) alone establishes only an upper bound on \(L(a_2)\). \repofile{Erdos51Progress.lean}{Lean certificate}.
+\newpage
+\sect{2.\quad Exact inversion and the value of a certificate}{sec:algorithm}
+For a positive target \(A\) with known factorization, every prime base \(q\) of a preimage belongs to the finite list \(q=1+d\), \(d\mid A\). For this base the possible contributions to the totient are \(d q^j\mid A\), each with witness \(q^{j+1}\). Selecting a contribution from each of several \emph{distinct} bases gives a witness precisely when the product of the contributions is \(A\).
+
+\result{An exact search} Order the possible bases. For a remaining target \(t\) and base \(q\) with predecessor \(d\), either skip it or, for each \(dq^j\mid t\), recurse on \(t/(dq^j)\) and append \(q^{j+1}\). Move to the next base in every branch. The empty selection realizes \(1\). The base \(2\) has \(d=1\), so the single factor \(2\) changes the preimage even though it consumes no totient factor. This convention also gives \(\FF(1)=\{1,2\}\). Unique prime factorization proves completeness and prevents duplicate supports.
+
+For a minimum retain the smallest witness at each state. For a full fiber retain them all. The marked identity on page~\pageref{sec:fiber} further restricts the search to \(1+cr\) with \(c\mid D\). The certificate records which candidates are composite and which primes have empty complements.
+
+\subt{What an independent replay checks}
+Lean checks the marked decomposition and its exclusions. The Python replay takes the prime-power route and tests equality of the full scaled sets. A missed branch can change the minimum or the fiber cardinality even when the proposed witness has the right totient. \repofile{verify_fibers.py}{Arithmetic replay}.
+
+\subt{What the numerical gain buys}
+For any fixed attained \(a\), Erd\H{o}s's propagation result gives
+\(\FF(a(p-1))=p\FF(a)\) for a set of primes of relative density one. Applying it to \(a_2\) gives infinitely many distinct targets with ratios strictly above \(R(a_2)\), tending to \(R(a_2)\). The gain for such a prime is exactly \(p/(p-1)\). To turn these gains into divergence, the chosen primes must accumulate enough reciprocal mass \emph{as the target changes}. The fixed-target theorem supplies no such uniform control. The safe primes \(p=2r+1\) used in the numeric chain themselves have convergent reciprocal sum by the two-linear-form upper sieve. \erdos. \sieve.
+
+\subt{Optimality within the two-prime family}
+Let \(n_0=L(a_0)\). For every pair of distinct primes \(p,r\) with \(p\nmid n_0\), \(r\nmid n_0\), the ratio at \(a_0(p-1)(r-1)\) is at most \(R(a_2)\), with equality only at \(\{p,r\}=\{p_1,p_2\}\). Indeed \(n_0pr\) is already a witness. Ordering \(p<r\) bounds a potentially competitive \(p\) by \(24\,860\,398\). A prime \(1+\vp(k)(p-1)\) can replace \(kp\) for a block \(k\mid n_0\) when coprimality permits. The exhaustive replay classifies 1,557,768 eligible odd first primes by such replacements or explicit minima, sieves 34,097,262 further second primes, and resolves the final 37 exceptional pairs by exact inversion. The case \(p=2\) is included separately. \href{\repo/tree/main/computation}{Reduction, integer tests, and replay}.
+\newpage
+\sect{3.\quad Two sufficient conditions for an affirmative answer}{sec:positive}
+\result{Theorem 2 (a weighted certificate)} Let \(S\) be the prime divisors of an odd integer \(n\ge1\), each occurring at least twice. Write \(e_p=v_p(n)\), and \(\lambda_p=v_2(p-1)/(e_p-1)\). If every odd prime \(q\notin S\) with \(q-1\mid\vp(n)\) satisfies
+\[
+ \sum_{p\in S}\lambda_p v_p(q-1)<v_2(q-1),
+ \tag{1}
+\]
+then \(\FF(\vp(n))=\{n,2n\}\). The test is finite even when the exponents grow, since each \(q-1\) is a divisor of one integer.
+
+To see the role of (1), suppose a competitor omits a set \(J\subset S\). The original exponents supply at least \(e_p-1\) copies of each omitted \(p\) beyond what the retained original predecessors can supply. Fresh odd bases must supply those copies in their predecessors, since their own prime powers cannot pay an omitted valuation. The weighted demand is at least \(\sum_{p\in J}v_2(p-1)\). The fresh predecessors have at most this much 2-adic valuation available after paying for the retained bases. Inequality (1) makes it impossible for a nonempty set of fresh bases to cover the demand. Hence every original base remains. All the 2-adic budget is then spent, leaving at most one factor of 2 and no fresh odd base. Equality of the remaining valuations determines each exponent. \repofile{Erdos51Progress.lean}{Formal weighted test}.
+
+\result{A sufficient family} If (1) holds on odd squarefull integers with unbounded \(\sum_{p\mid n}1/p\), then \(\sup_a R(a)=\infty\), by the Euler product for \(n/\vp(n)\). Verifying (1) on an unbounded family of that kind is open in this work.
+
+\result{Theorem 3 (gain along a chain)} Suppose \(n_i=L(a_i)\), \(p_i\) are primes, \(a_{i+1}=a_i(p_i-1)\), and \(2n_{i+1}\ge(2p_i-1)n_i\). Dividing by \(2a_{i+1}\) and using \(n_i/a_i\ge1\) gives
+\[
+ R(a_j)\ \ge\ 1+\frac12\sum_{0\le i<j}\frac1{p_i-1}.
+\]
+Thus divergent reciprocal mass \emph{on one such chain} would answer the question affirmatively. The endpoint in Theorem 1 meets the stronger equality \(n_{i+1}=p_i n_i\) for its two steps.
+
+\subt{What a uniform cap would force on primes}
+The October report proves that a universal cap forces some fixed \(y\) with infinitely many primes \(q\) whose \(q-1\) is \(y\)-smooth. The Lean file includes this implication. It also proves the following equivalence. \(R(\vp(210^j))\le4\) for arbitrarily large \(j\) if and only if infinitely many primes \(q\) have \(q-1\) supported on \(\{2,3,5,7\}\). Both sides of this restricted equivalence remain open here. \october. \repofile{Erdos51Progress.lean}{Formal equivalence}.
+\newpage
+\sect{4.\quad Uniform results for repeated factors}{sec:repeated}
+\result{Theorem 4 (sharp height-one bound)} Every attained \(a\equiv2\bmod 4\) satisfies \(R(a)\le3/2\). For every prime \(p\equiv3\bmod4\) and every \(t\ge1\),
+\[
+ \FF\!\left(p^{6t+1}(p-1)\right)
+   =\{p^{6t+2},\,2p^{6t+2}\}.
+ \tag{2}
+\]
+In particular \(p=3\) attains \(3/2\) infinitely often.
+
+\emph{Proof.} At height one, a preimage can have at most one odd prime base \(q\), because each odd predecessor spends at least one factor of 2. If there is such a base, the two-part of the preimage is at most \(2\), and the smaller witness is \(q^e\). Its ratio is \(q/(q-1)\le3/2\). The remaining pure-power-of-two possibility gives \(a=2\), with \(L(2)=3\).
+
+For the target \(A=p^{6t+1}(p-1)>2\), any odd witness has shape \(q^{j+1}\) with \((q-1)q^j=A\). The possibility \(j=0\) would require \(A+1\) prime. Put \(d=p^2-p+1\). Then \(p^3\equiv-1\bmod d\), giving \(d\mid A+1\) with \(1<d<A+1\). If \(j>0\) and \(q\ne p\), then \(q\mid p-1\) while \(p\mid q-1\), an impossibility. Thus \(q=p\), and matching valuations gives \(j=6t+1\). Both displayed witnesses work. \hfill\(\square\)
+
+For a three-base example put \(P=10\,156\,607\). The project also constructs \(n_t=47\cdot167\cdot P^{t+1}\) with \(\FF(\vp(n_t))=\{n_t,2n_t\}\) for \(t\equiv3\bmod4\), \(t>0\). The Python replay includes \(t=3\). The least ratio is constant across this family. \repofile{evidence/VaryingTriple.md}{Three-base argument}.
+
+\subt{A family whose number of repeated bases grows}
+For \(y\ge2\), let \(N_y=\prod_{p\le y}p^{e_p}\). The manuscript's sieve argument gives the following statement, uniform in the individual exponents. For any prescribed \(E(y)=o(\log y)\) with \(E(y)\ge2\) eventually,
+\[
+ \limsup_{y\to\infty}
+ \ \max_{\,2\le e_p\le E(y)} R\big(\vp(N_y)\big)\ \le\ 5 .
+\]
+The same argument gives a limsup of at most 6 when \(2\le e_p\le(\log y)/(50\log2)\). Meanwhile \(N_y/\vp(N_y)=\prod_{p\le y}p/(p-1)\) grows without bound. The upper estimate constructs a cheaper witness for each exponent vector.
+
+The construction replaces selected old prime powers by primes \(q=1+bd\) with the same total totient contribution. The linear sieve supplies many choices with rough \(d\). Mean estimates in arithmetic progressions bound the exceptional coefficients, and the proof budgets each original valuation so the replacements can be made simultaneously. This is a written analytic result; (2) and the sharp height-one bound are in the accompanying Lean file. \href{\repo/tree/main/evidence}{Sieve proof and dependencies}.
+\newpage
+\sect{5.\quad A universal bound reduced to one weight}{sec:weight}
+Write \(\rho(w)=w/\vp(w)\). For each attained odd part \(d\), the \emph{first height} is the least \(k\) for which \(2^kd\) is attained. Its least witness \(w\) is odd. If \(4\mid w\) then halving \(w\) attains a lower height, while if \(w\equiv2\bmod4\) halving preserves its totient. Higher attained rows of the same odd part cost a factor at most two in ratio, by multiplying the odd witness by a power of 2.
+
+Process odd primes in increasing order. Admit \(p\) to \(\Qcal\) when \(p-1=2^j\vp(U)\) for \(j\ge0\) and some odd \(U\) supported on previously admitted primes. Call a target \emph{residual} if it lies at first height and \emph{every} member of its fiber avoids \(\Qcal\). The removal argument gives every attained \(a\) a residual divisor \(b\) with
+\[
+ R(a)\le2K_{\Qcal} R(b), \qquad
+ K_{\Qcal}=\prod_{p\in\Qcal}p/(p-1)<3.211 .
+\]
+In a collision involving an admitted base \(p\), insert its smaller template \(U\) recursively. This either makes a witness at lower height or introduces a previously excluded base. The recursion decreases the largest prime used by a template. The bound on \(K_{\Qcal}\) includes a tail estimate beyond the finite enumeration. \href{\repo/tree/main/evidence}{Removal proof and Euler-product estimate}.
+
+For an odd least residual witness \(w\) define its missing-predecessor weight by
+\[
+ H(w)=\sum_{\substack{p\mid w,\ p\ {\rm prime}\\
+       \exists\ {\rm odd\ prime}\ \ell\mid p-1,\ \ell\nmid w}}
+       \log\frac p{p-1}.
+\]
+Delete the full powers of all bases counted by \(H(w)\), leaving \(u\). Every deleted \(p\) has a missing \(\ell\) which divides neither \(u\) nor any surviving predecessor. Thus \(p\) can divide no preimage of a divisor of \(\vp(u)\). A smaller or lower-height witness for \(u\) would lift back to one for \(w\). The same lifting preserves the full-fiber exclusions, so \(u\) is again a least residual witness. Repeat at \(u\), leaving \(v\). Exactly
+\[
+ \rho(w)=\e^{H(w)+H(u)}\rho(v).
+\]
+Since \(3\in\Qcal\), all bases \(1\bmod3\) disappear at the first deletion. No prime \(p\mid v\) can therefore have a prime \(1\bmod3\) dividing \(p-1\). The upper sieve, excluding residue zero at all small primes and also residue one at primes \(1\bmod3\), gives \(O(x/(\log x)^{3/2})\) candidate primes in \((x,2x]\). Partial summation bounds their Euler product by an absolute \(K_0\).
+
+\result{Theorem 5 (written reduction)} A universal bound exists if and only if \(H\) is bounded on residual least witnesses. In particular, \(H\le h\) there gives \(R(a)\le 2K_{\Qcal}K_0\e^{2h}\) everywhere. Necessity follows from \(H(w)\le\log\rho(w)\). The unresolved issue is uniformity in \(w\). \href{\repo/tree/main/evidence}{Proofs of the two deletions and sieve estimate}.
+\newpage
+\sect{6.\quad What the first crossing of a threshold costs}{sec:crossing}
+For a residual \(a\) with odd part \(d>1\), let \(r=P^+(d)\), \(f(r)=\ord(r-1)\), and \(G(a)=H(L(a))\). Stop the descent when \(r^2\mid d\) or \(f(r)\mid d/r\). Otherwise \(r\parallel a\), and \(r-1\nmid a\). Its single copy comes from the predecessor of a unique base \(p\) in \(L(a)\). This \(p\ge2r+1\) occurs once. With \(b=a/(p-1)\), lifting shows \(b\) is residual and \(L(a)=pL(b)\). The new base counts toward \(H\); it divides no old predecessor. Hence
+\[
+  G(a)-G(b)=\log\frac p{p-1}\le\frac1{2r}.
+\]
+Take the comparison value \(G_{\rm prev}(a)\) to be \(G(b)\) on ordinary steps and zero at a stop. Put \(\Delta_a=G(a)-G_{\rm prev}(a)\).
+
+\result{Theorem 6 (all heights together)} For every fixed \(0\le\theta<1\),
+\[
+ \sum_{\substack{a\ {\rm residual}\\d>1}} \frac{r^\theta\Delta_a}{d}<\infty .
+ \tag{3}
+\]
+In particular for almost every \(h>0\), the crossings \(G_{\rm prev}(a)\le h<G(a)\) have finite total \(1/d\). At every prescribed \(h\), crossings with \(G(a)\ge h+\eta\) have total \(1/d=O(1/\eta)\). For \(G=\log R\) there is a counterpart over \emph{all} attained targets with denominator \(a\).
+
+\emph{Proof.} Put \(M(r)=\prod_{\ell\le r}(1-1/\ell)^{-1}\) over primes. This is the reciprocal sum of \(r\)-smooth integers. Every predecessor of a base in the witness is \(r\)-smooth, hence \(G(a)\le M(r)\). Also \(M(r)\ll(1+\log r)^6\), by comparing \(\log M(r)\) to \(\log\zeta(1+1/\log r)\). Each odd part occurs once at first height. For fixed \(r\), odd parts divisible by \(z=r,r^2,rf(r)\), respectively, have total reciprocal weight at most \(M(r)/z\). Thus the contribution to (3) is at most
+\[
+ r^\theta\left(\frac{M(r)}{2r^2}+\frac{M(r)^2}{r^2}
+                       +\frac{M(r)^2}{rf(r)}\right).
+\]
+The first two series converge. In the last write \(r=1+2^j m\) with \(m=f(r)\). Dropping primality gives a convergent majorant with summands
+\((1+j+\log(2m))^{12}/(2^{(1-\theta)j}m^{2-\theta})\).
+Integrating the crossing weight over \(h\) counts each interval with length \(\Delta_a\). An overshoot of \(\eta\) costs at least \(\eta\) in (3). For all attained targets, summing over heights costs at most \(2/d\). \hfill\(\square\)
+
+The distinction between crossing and inheritance is essential here. Take \(b=10\), with \(L(b)=11\) and \(H(11)=\log(11/10)\). For almost all primes \(p\equiv67\bmod132\), the children \(10(p-1)\) inherit this weight and acquire another positive term. Their reciprocals have divergent sum. A finite crossing sum can coexist with infinitely much reciprocal mass above the same threshold. \href{\repo/tree/main/evidence}{Crossing proof and explicit stopping fibers}.
+\newpage
+\sect{7.\quad An explicit prime-supply hypothesis}{sec:supply}
+Fix \(h>0\), \(k\ge2\), and \(y=\max(3,\log\log(16X))\). Let
+\[
+ \mathcal B_{k-1}(h)=\{b\ {\rm residual}:v_2(b)=k-1,\ H(L(b))>h\}.
+\]
+For \(b\) in this set with \(b\le y\), count primes \(p\equiv67\bmod132\) with \(X<b(p-1)\le2X\) such that there is no prime \(q>y\), \(q\ne p\), with \(q-1\mid b(p-1)\). Denote the number of pairs \((b,p)\) by \(S_k(X,h)\). Only the small input \(b\) requires inversion.
+
+\result{Theorem 7 (written counting identity)} For each fixed \(k,h\), allowing infinity,
+\[
+ \lim_{X\to\infty}\frac{\log X}{X}S_k(X,h)
+       =\frac1{40}\sum_{b\in\mathcal B_{k-1}(h)}\frac1b .
+ \tag{4}
+\]
+For fixed \(b\) the prime number theorem in progressions gives the factor \(1/\vp(132)=1/40\). The shifted-divisor theorem of Luca, Pizarro-Madariaga and Pomerance excludes only a relative-density-zero set of \(p\) for that \(b\). The elementary prime-counting bound gives \(O(X/(b\log X))\) uniformly for \(b\le y\). This controls tails in the convergent case. In the divergent case take any finite list of \(b\)'s before passing to the limit. \luca.
+
+\result{Conditional disproof} Suppose some finite \(h\) has
+\[
+ \liminf_{X\to\infty}(\log X/X)S_k(X,h)<\infty
+ \qquad\text{for an unbounded set of fixed heights }k .
+ \tag{5}
+\]
+Then \(R(a)\le2K_{\Qcal}K_0\e^{2h}\) on every attained target. Conversely, if some universal cap exists, (5) holds for some \(h\).
+
+Indeed, a residual seed of height \(i\) with weight at least \(h\) produces a divergent reciprocal sum in (4) for every \(k\ge i+2\). Put \(s=k-1-i\). Take primes \(r\equiv1+33\cdot2^s\bmod{33\cdot2^{s+1}}\) with the fixed-seed full-fiber identity. Their reciprocals diverge. The new bases preserve first height, because multiplication by an odd number preserves the absence of multiples of four in the fiber. The factor \(11\mid r-1\) keeps \(r\) outside \(\Qcal\), which omits 11 and is closed under odd prime factors of predecessors. Taking \(r\) sufficiently large preserves all old contributions, and \(3\mid r-1\) adds a new one. The children are distinct members of \(\mathcal B_{k-1}(h)\). Equation (4) contradicts (5). Conversely take \(h\) larger than the logarithm of a universal cap.
+
+\subt{What would finish the argument}
+It suffices to establish (5) at one common finite threshold. Equation (4) is an identity, and the first-crossing theorem controls a proper subset of the relevant targets. Neither estimates the inherited mass. An affirmative proof would follow from a compatible chain with divergent reciprocal gain, or squarefull supports passing (1) with unbounded reciprocal mass. \href{\repo/tree/main/evidence}{Full conditional argument}.
+
+\newpage
+\sect{8.\quad Where the deletion stops}{sec:stops}
+The first-crossing argument also has a pointwise counterpart. At a residual least witness \(w\), take \(r=P^+(\ord(\vp(w)))\) when this odd part exceeds one. Set
+\[
+ S=\{p\mid w:p\ {\rm prime},\ r\mid p-1\},\qquad
+ J(r)=\left\lceil\exp\!\left(\frac{\log r}{(1+\log\log(3r))^2}\right)\right\rceil .
+\]
+If \(|S|\le J(r)\), delete every base in \(S\), and also the full power of \(r\) if \(r^2\mid w\). Let \(u\) be the remainder. Then \(r\nmid\vp(u)\). The deleted bases cannot reappear in a preimage of a divisor of \(\vp(u)\), provided \(r^2\nmid w\) or \(r-1\nmid\vp(u)\). This is precisely the coprimality required to lift any competing witness. The two remaining stopping configurations are
+\[
+ |S|>J(r)
+ \qquad\text{or}\qquad
+ r^2\mid w\ \ \text{and}\ \ r-1\mid\vp(u).
+\]
+
+The product of ratio losses over all valid steps is bounded absolutely. For the deleted suppliers at \(Y<r\le2Y\), write \(p=1+tr\) and take \(K=\max_{Y<r\le2Y}J(r)\log^2(2Y)\). The assignments with \(t>K\) cost \(O(1/\log^2(2Y))\). For \(t\le K\), the two-linear-form upper bound for \(r,1+tr\) gives \(O((1+\log K)/\log^2(2Y))\) after summing over \(t\). These bounds are summable on dyadic \(Y\). When a repeated base \(r\) is also removed, assign a missing prime power of \(r-1\). Each assigned valuation level is crossed only once as the removed blocks are restored, giving a further summable cost. \repofile{evidence/FirstCrossingReciprocalSum.md}{Full proof}.
+
+\result{Two small obstructions} Both stopping configurations actually occur. At \(a=5\,256\,144\), the only preimages are \(w=47\cdot139\cdot829\) and \(2w\). Here \(r=23\), and all three predecessors use \(23\), while \(J(23)=2\). At \(a=931\,700\), the only preimages are \(w=11^4\cdot71\) and \(2w\); now \(r=11\) and \(r-1\mid\vp(71)\). Both examples have \(R(a)<9/8\). Their existence rules out an argument that simply deletes a block at every step. A uniform bound on the ratios at the surviving stops would suffice.
+
+\subt{Arithmetic bounds in other restricted classes}
+When \(a\) has at most seven distinct odd prime divisors, \(R(a)\le323323/55296<5.848\); with at most eight, \(R(a)\le676039/110592<6.113\). If the odd part of \(a\) is squarefree, then \(R(a)<11.932\), regardless of its number of factors. These restrictions concern the \emph{target} \(a\). Finite branch checks and estimates for the unenumerated tails enter the proofs. \repofile{evidence/SevenOddCapSix.md}{Support bounds}. \repofile{evidence/SquarefreeLeastCap.md}{Squarefree bound}.
+\newpage
+\sect{9.\quad Verification and sources}{sec:verification}
+\subt{Replay the three exact fibers}
+From the repository root run \tk{python3 -IB verify_fibers.py}. This standalone standard-library program proves primality from the complete factorization of each candidate predecessor and enumerates each fiber independently of Lean. The larger two-prime search has its own C++ and Python replay and regenerates its intermediate data. \href{\repo/tree/main/computation}{Family calculation}.
+
+\subt{Check the formal statements}
+Use Lean 4.33.1 with the pinned Mathlib revision recorded in the Lake manifest. After downloading the Mathlib cache, run \tk{lake env lean Erdos51Progress.lean}. The file imports Mathlib and supplies its own problem statement. In namespace \tk{Erdos51Progress}, begin with these declarations.
+
+{\small\renewcommand{\arraystretch}{1.22}\begin{tabular}{@{}p{2.35in}p{3.75in}@{}}\toprule
+What to inspect&Declaration\\\midrule
+Endpoint and leastness&\tk{two_block_fiber}, \tk{two_block_least}\\
+Exact bottom fiber&\tk{totient_eq_128_iff}\\
+Repeated-prime family&\tk{single_prime_family}, \tk{sharp_three_halves}\\
+Weighted sufficient condition&\tk{exact_fiber_of_weighted_predecessor_test}\\
+Chain sufficient condition&\tk{erdos_51_of_unbounded_half_gain_chain}\\
+Descent of a least witness&\tk{ordinary_supplier_descent}\\
+The \(210\)-power equivalence&\tk{four_on_powers_of_210_iff}\\\bottomrule
+\end{tabular}\par}
+The file's 61 public theorems were checked with \texttt{\#print axioms}. Their dependencies are \tk{propext}, \tk{Classical.choice}, and \tk{Quot.sound}. The analytic estimates on pages~\pageref{sec:repeated}--\pageref{sec:stops} are written arguments. \href{\repo/tree/main/evidence}{Proofs, sources, and arithmetic checks}.
+
+\subt{Attribution and primary sources}
+The problem statement follows Thomas Bloom's collection. The October report supplies the numerical starting point and the fixed-smoothness obstruction. This project supplies the two exact extensions, the restricted two-prime maximum, the assembled formal proofs, and the written reductions as presented here. We make no general priority claim. \href{https://www.erdosproblems.com/51}{Problem 51}. \october. \href{https://github.com/pw/erdosproblemaday-verification/tree/main/51/barrier-and-anatomy}{October verification archive}.
+
+The fixed-seed propagation input is classical. The shifted-divisor estimate is Theorem~3 of \emph{On the counting function of irregular primes}. The supplement gives the sieve inputs and the dependence on their parameters at the point of use. \erdos. \luca. \sieve.
+
+{\small\emph{Preparation.} OpenAI Codex agents developed, assembled, and reviewed the mathematics and code, ran the Lean and arithmetic checks, and drafted this note. The analytic arguments are offered for mathematical review.}
+\end{document}
